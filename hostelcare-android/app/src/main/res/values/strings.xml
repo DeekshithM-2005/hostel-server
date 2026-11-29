@@ -1,0 +1,139 @@
+<resources>
+    <string name="app_name">HostelCare</string>
+
+    <!-- Common Actions & Navigation -->
+    <string name="action_back">Navigate back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_close">Close</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_sign_out">Sign Out</string>
+
+    <!-- Notification Channels -->
+    <string name="channel_complaints_name">Complaint Updates</string>
+    <string name="channel_complaints_desc">Notifications regarding complaint status changes, assignments, and comments</string>
+    <string name="channel_mess_name">Mess &amp; Menu Announcements</string>
+    <string name="channel_mess_desc">Updates on daily mess menus and meal feedback</string>
+    <string name="channel_escalations_name">SLA Escalation Alerts</string>
+    <string name="channel_escalations_desc">Urgent alerts for SLA breaches and ticket escalations</string>
+
+    <!-- Notification Center -->
+    <string name="notifications_title">Notification Center</string>
+    <string name="notifications_filter_all">All (%1$d)</string>
+    <string name="notifications_filter_unread">Unread (%1$d)</string>
+    <string name="notifications_empty_title">No Notifications</string>
+    <string name="notifications_empty_unread">You have caught up with all your unread alerts.</string>
+    <string name="notifications_empty_all">Alerts for ticket updates, assignments, and escalations will appear here.</string>
+    <string name="notifications_permission_title">Enable Push Notifications</string>
+    <string name="notifications_permission_desc">Allow notifications to get instant updates when staff are assigned or tickets resolve.</string>
+    <string name="notifications_permission_allow">Allow</string>
+    <string name="notifications_load_more">Load older notifications</string>
+    <string name="notifications_marked_all_read">All notifications marked as read</string>
+
+    <!-- Profile & Logout -->
+    <string name="profile_title">Profile &amp; Settings</string>
+    <string name="profile_loading">Loading your profile…</string>
+    <string name="profile_error_title">Could not load profile</string>
+    <string name="profile_hostel_room_title">Hostel &amp; Room Details</string>
+    <string name="profile_hostel_block_label">Hostel / Block</string>
+    <string name="profile_room_floor_label">Room / Floor</string>
+    <string name="profile_contact_title">Contact Information</string>
+    <string name="profile_phone_label">Phone Number</string>
+    <string name="profile_phone_unregistered">Not registered</string>
+    <string name="profile_biometric_title">Biometric Unlock</string>
+    <string name="profile_biometric_desc">Fast biometric sign-in using fingerprint or face</string>
+    <string name="profile_biometric_unavailable">Biometric hardware is not configured on this device</string>
+    <string name="profile_settings_title">App Preferences &amp; Accessibility</string>
+    <string name="profile_settings_desc">Theme, font size scaling, push alerts, and cache</string>
+    <string name="profile_sla_title">SLA Resolution Standards</string>
+    <string name="profile_sla_body">• CRITICAL Issues: 12h SLA auto-escalation\n• HIGH Issues: 24h SLA auto-escalation\n• MEDIUM Issues: 72h SLA auto-escalation\n• LOW Issues: 120h SLA threshold\n• Reopening: Allowed once within 7 days of resolution</string>
+    <string name="profile_edit_title">Edit Contact Information</string>
+    <string name="profile_first_name_label">First Name</string>
+    <string name="profile_last_name_label">Last Name</string>
+    <string name="profile_sign_out_title">Sign Out Confirmation</string>
+    <string name="profile_sign_out_message">This will revoke your active access &amp; refresh tokens on the server and clear cached device data. Continue?</string>
+
+    <!-- Settings & Accessibility -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_label">App Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_font_scale_title">Text Size &amp; Font Scaling</string>
+    <string name="settings_font_scale_desc">Adjust text readability across all HostelCare screens</string>
+    <string name="settings_font_scale_preview">Sample ticket title — Hostel Care maintains readable contrast and wrapping at any scale.</string>
+    <string name="settings_font_small">Small</string>
+    <string name="settings_font_default">Default</string>
+    <string name="settings_font_large">Large</string>
+    <string name="settings_font_extra_large">Extra Large</string>
+    <string name="settings_push_toggle_title">Push Alerts</string>
+    <string name="settings_push_toggle_desc">Receive instant FCM alerts with deep links to tickets</string>
+    <string name="settings_fcm_status_synced">Device token registered with server</string>
+    <string name="settings_fcm_status_pending">Device token not yet synced</string>
+    <string name="settings_sync_fcm">Sync Push Token</string>
+    <string name="settings_test_deep_link">Send Test Deep-Link Alert</string>
+    <string name="settings_system_notifications">System Channel Settings</string>
+    <string name="settings_section_storage">Data &amp; Security</string>
+    <string name="settings_clear_cache_title">Clear Offline Cache</string>
+    <string name="settings_clear_cache_desc">Remove locally cached complaints from Room storage</string>
+    <string name="settings_version_label">HostelCare Android v1.0.0</string>
+
+    <!-- Admin Console -->
+    <string name="admin_title">Admin Console</string>
+    <string name="admin_tab_analytics">Analytics</string>
+    <string name="admin_tab_escalations">Escalations</string>
+    <string name="admin_tab_hostels">Hostels</string>
+    <string name="admin_tab_users">Users</string>
+    <string name="admin_overview_title">Campus Operations Overview</string>
+    <string name="admin_metric_total">Total Tickets</string>
+    <string name="admin_metric_open">Open</string>
+    <string name="admin_metric_in_progress">In Progress</string>
+    <string name="admin_metric_resolved">Resolved</string>
+    <string name="admin_metric_escalated">Escalated</string>
+    <string name="admin_metric_avg_res">Avg Resolution</string>
+    <string name="admin_chart_categories">Complaints by Category</string>
+    <string name="admin_chart_sla">SLA Compliance &amp; Breaches</string>
+    <string name="admin_chart_mess">Mess Ratings by Hostel Block</string>
+    <string name="admin_escalations_trigger">Run SLA Escalation Check</string>
+    <string name="admin_escalations_empty">No escalated complaints pending administrative review.</string>
+    <string name="admin_reveal_identity">Reveal Identity</string>
+    <string name="admin_reveal_confirm_title">Audit-Logged Deanonymization</string>
+    <string name="admin_reveal_confirm_msg">Revealing an anonymous student\'s identity records a permanent entry in the system audit log. Proceed only for policy compliance or safety investigations.</string>
+    <string name="admin_audit_logs_title">Recent Audit Logs</string>
+    <string name="admin_hostels_add">Add Hostel</string>
+    <string name="admin_hostels_empty">No hostels configured yet.</string>
+    <string name="admin_blocks_add">Add Block</string>
+    <string name="admin_rooms_add">Add Room</string>
+    <string name="admin_assign_warden">Assign Warden</string>
+    <string name="admin_assign_mess_manager">Assign Mess Manager</string>
+    <string name="admin_users_empty">No users match the selected filters.</string>
+    <string name="admin_users_search_hint">Search by name or email…</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <plurals name="cd_notifications_badge">
+        <item quantity="one">Notifications, %1$d unread notification</item>
+        <item quantity="other">Notifications, %1$d unread notifications</item>
+    </plurals>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_profile">Open user profile</string>
+    <string name="cd_settings">Open app settings</string>
+    <string name="cd_audit_logs">View audit logs</string>
+    <string name="cd_mark_all_read">Mark all notifications as read</string>
+    <string name="cd_status_badge">Ticket status: %1$s</string>
+    <string name="cd_priority_badge">Priority level: %1$s</string>
+    <string name="cd_user_status_switch">Toggle active account status for %1$s</string>
+    <string name="cd_notification_item_unread">Unread notification: %1$s. %2$s. Double tap to open.</string>
+    <string name="cd_notification_item_read">Notification: %1$s. %2$s. Double tap to open.</string>
+    <string name="cd_clear_search">Clear search text</string>
+
+    <!-- Day 7: Security & Session Timeout -->
+    <string name="security_root_title">Security Warning: Rooted Device</string>
+    <string name="security_emulator_title">Virtual Environment Notice</string>
+    <string name="security_root_message">This device appears to be rooted. Sensitive campus tokens and cached files may be exposed to privileged apps.</string>
+    <string name="security_emulator_message">HostelCare is running on an emulator or virtual device. Security assurances apply best on verified physical hardware.</string>
+    <string name="security_continue">I Understand, Continue</string>
+    <string name="security_exit_app">Exit App</string>
+    <string name="session_timeout_title">Session Timed Out</string>
+    <string name="session_timeout_message">You were automatically signed out due to 15 minutes of inactivity to protect your account.</string>
+</resources>

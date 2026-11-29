@@ -1,0 +1,94 @@
+version: '3.9'
+
+services:
+  # ── PostgreSQL Database ────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: hostelcare-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hostelcare
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: changeme
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/01-init.sql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis Cache & Rate Limiting ────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: hostelcare-redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    command: redis-server --maxmemory 128mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ── HostelCare REST API ────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hostelcare-api
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      API_VERSION: v1
+      DATABASE_URL: postgresql://hostelcare_app:changeme@postgres:5432/hostelcare
+      DIRECT_URL: postgresql://hostelcare_admin:changeme@postgres:5432/hostelcare
+      REDIS_URL: redis://redis:6379
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_STORAGE_BUCKET: ${SUPABASE_STORAGE_BUCKET:-hostelcare-uploads}
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-auto}
+      JWT_ACCESS_SECRET: changeme-access-secret-minimum-32-chars-long-production-key
+      JWT_REFRESH_SECRET: changeme-refresh-secret-minimum-32-chars-long-production-key
+      JWT_ACCESS_EXPIRY: 15m
+      JWT_REFRESH_EXPIRY: 7d
+      OTP_EXPIRY_MINUTES: 5
+      SMTP_HOST: smtp.college.edu
+      SMTP_PORT: 587
+      SMTP_USER: noreply@college.edu
+      SMTP_PASS: changeme
+      STORAGE_BUCKET: hostelcare-uploads
+      STORAGE_REGION: ap-south-1
+      AWS_ACCESS_KEY_ID: dummy-access-key
+      AWS_SECRET_ACCESS_KEY: dummy-secret-key
+      FIREBASE_SERVICE_ACCOUNT_PATH: ./keys/firebase-sa.json
+      CORS_ORIGIN: http://localhost:3000
+      BCRYPT_ROUNDS: 12
+      RATE_LIMIT_WINDOW_MS: 900000
+      RATE_LIMIT_MAX: 100
+      ALLOWED_EMAIL_DOMAIN: college.edu
+    volumes:
+      - uploads_data:/app/storage/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+    driver: local
+  redisdata:
+    driver: local
+  uploads_data:
+    driver: local

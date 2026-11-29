@@ -1,0 +1,46 @@
+# ============================================================
+# Render Blueprint — 24/7 Cloud Hosting for HostelCare API
+# Connect this repo on https://dashboard.render.com -> Blueprints
+# ============================================================
+services:
+  - type: web
+    name: hostelcare-api
+    runtime: docker
+    rootDir: hostelcare-backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /api/v1/health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: API_VERSION
+        value: v1
+      - key: STORAGE_PROVIDER
+        value: supabase
+      - key: SUPABASE_STORAGE_BUCKET
+        value: hostelcare-uploads
+      - key: REDIS_URL
+        value: ""
+      - key: ALLOWED_EMAIL_DOMAIN
+        value: college.edu
+      - key: BCRYPT_ROUNDS
+        value: "12"
+      - key: CORS_ORIGIN
+        value: https://hostelcare-api.onrender.com
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false

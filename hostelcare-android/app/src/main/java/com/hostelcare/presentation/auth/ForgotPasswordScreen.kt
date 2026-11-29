@@ -1,0 +1,181 @@
+package com.hostelcare.presentation.auth
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hostelcare.presentation.auth.components.RateLimitCountdownBanner
+import com.hostelcare.presentation.common.components.HcButton
+import com.hostelcare.presentation.common.components.HcGlassCard
+import com.hostelcare.presentation.common.components.HcTextField
+import com.hostelcare.presentation.common.components.HcTopAppBar
+import com.hostelcare.presentation.common.theme.Dimens
+import com.hostelcare.presentation.common.theme.PrimaryBlue
+import com.hostelcare.presentation.common.theme.SecondaryTeal
+import com.hostelcare.util.Validators
+
+@Composable
+fun ForgotPasswordScreen(
+    viewModel: AuthViewModel,
+    onNavigateToResetPassword: (String) -> Unit,
+    onNavigateBack: () -> Unit
+) {
+    val focusManager = LocalFocusManager.current
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val rateLimitSeconds by viewModel.rateLimitSeconds.collectAsStateWithLifecycle()
+
+    var email by remember { mutableStateOf(viewModel.rememberedEmail ?: "") }
+    var emailError by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(uiState) {
+        when (val state = uiState) {
+            is AuthUiState.Success -> {
+                viewModel.resetState()
+                onNavigateToResetPassword(email.trim())
+            }
+            is AuthUiState.Error -> {
+                if (!state.isRateLimit) {
+                    snackbarHostState.showSnackbar(state.message)
+                }
+            }
+            else -> Unit
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            HcTopAppBar(
+                title = "Forgot Password",
+                canNavigateBack = true,
+                onNavigateBack = onNavigateBack
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.background,
+                            PrimaryBlue.copy(alpha = 0.04f),
+                            SecondaryTeal.copy(alpha = 0.02f)
+                        )
+                    )
+                )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = Dimens.SpacingLarge, vertical = Dimens.SpacingLarge)
+                    .imePadding(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                // Rate limit banner
+                RateLimitCountdownBanner(
+                    secondsRemaining = rateLimitSeconds,
+                    modifier = Modifier.padding(bottom = Dimens.SpacingMedium)
+                )
+
+                HcGlassCard {
+                    Text(
+                        text = "Reset Password",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
+                    Text(
+                        text = "Enter your registered college email and we will send you a 6-digit password reset code.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
+
+                    HcTextField(
+                        value = email,
+                        onValueChange = {
+                            email = it
+                            if (emailError != null) emailError = null
+                        },
+                        label = "College Email",
+                        placeholder = "student@college.edu",
+                        errorMessage = emailError,
+                        helperText = "Must end with @college.edu",
+                        leadingIcon = {
+                            Icon(Icons.Outlined.Email, contentDescription = null, tint = PrimaryBlue)
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                focusManager.clearFocus()
+                                val validation = Validators.validateCollegeEmail(email)
+                                emailError = validation.errorMessage
+                                if (validation.isValid) {
+                                    viewModel.forgotPassword(email)
+                                }
+                            }
+                        )
+                    )
+
+                    Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
+
+                    HcButton(
+                        text = "Send Reset Code",
+                        onClick = {
+                            focusManager.clearFocus()
+                            val validation = Validators.validateCollegeEmail(email)
+                            emailError = validation.errorMessage
+                            if (validation.isValid) {
+                                viewModel.forgotPassword(email)
+                            }
+                        },
+                        isLoading = uiState is AuthUiState.Loading,
+                        enabled = rateLimitSeconds == 0
+                    )
+                }
+            }
+        }
+    }
+}

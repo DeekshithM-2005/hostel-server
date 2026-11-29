@@ -1,0 +1,836 @@
+{
+  "info": {
+    "_postman_id": "c62b5d4e-1289-49c0-9d32-d8df5a0248f2",
+    "name": "HostelCare — Complete API (Day 1 - 6)",
+    "description": "Postman collection for HostelCare covering Health, Auth, RBAC, Hostels, Blocks, Rooms, Student Allocations, Complaints, Mess, Notifications, Secure Uploads, Signed URLs, and SLA Escalations.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Liveness Probe",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Readiness Probe",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health/ready",
+              "host": ["{{baseUrl}}"],
+              "path": ["health", "ready"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "1. Register Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student.new@college.edu\",\n  \"password\": \"HostelCare@123\",\n  \"firstName\": \"Rohan\",\n  \"lastName\": \"Verma\",\n  \"phone\": \"9876543210\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Verify OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.tokens) {",
+                  "    pm.collectionVariables.set('accessToken', jsonData.data.tokens.accessToken);",
+                  "    pm.collectionVariables.set('refreshToken', jsonData.data.tokens.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student.new@college.edu\",\n  \"otp\": \"123456\",\n  \"purpose\": \"REGISTRATION\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/verify-otp", "host": ["{{baseUrl}}"], "path": ["auth", "verify-otp"] }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.tokens) {",
+                  "    pm.collectionVariables.set('accessToken', jsonData.data.tokens.accessToken);",
+                  "    pm.collectionVariables.set('refreshToken', jsonData.data.tokens.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@college.edu\",\n  \"password\": \"HostelCare@123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Refresh Tokens",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.tokens) {",
+                  "    pm.collectionVariables.set('accessToken', jsonData.data.tokens.accessToken);",
+                  "    pm.collectionVariables.set('refreshToken', jsonData.data.tokens.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/refresh", "host": ["{{baseUrl}}"], "path": ["auth", "refresh"] }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Logout",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Hostels & Blocks (Admin & Scope)",
+      "item": [
+        {
+          "name": "List All Hostels",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/hostels", "host": ["{{baseUrl}}"], "path": ["hostels"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Hostel (Admin only)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"South Campus Hostel\",\n  \"code\": \"SH-1\",\n  \"address\": \"Campus South Wing\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/hostels", "host": ["{{baseUrl}}"], "path": ["hostels"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Block (Admin only)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Block C\",\n  \"code\": \"MH1-C\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/hostels/{{hostelId}}/blocks", "host": ["{{baseUrl}}"], "path": ["hostels", "{{hostelId}}", "blocks"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Block Details (Scope-Protected)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/blocks/{{blockId}}", "host": ["{{baseUrl}}"], "path": ["blocks", "{{blockId}}"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Assign Warden to Block (Admin only)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"wardenId\": \"{{wardenUserId}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/blocks/{{blockId}}/assign-warden", "host": ["{{baseUrl}}"], "path": ["blocks", "{{blockId}}", "assign-warden"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Room in Block (Admin only)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"number\": \"A-301\",\n  \"floor\": 3,\n  \"capacity\": 2\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/blocks/{{blockId}}/rooms", "host": ["{{baseUrl}}"], "path": ["blocks", "{{blockId}}", "rooms"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Allocations & Bulk Import (Admin)",
+      "item": [
+        {
+          "name": "Allocate Student to Room",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{studentId}}\",\n  \"roomId\": \"{{roomId}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/allocations", "host": ["{{baseUrl}}"], "path": ["allocations"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Deallocate Student from Room",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"{{studentId}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/allocations/deallocate", "host": ["{{baseUrl}}"], "path": ["allocations", "deallocate"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Bulk CSV Import Students",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"csvContent\": \"email,firstName,lastName,phone,blockCode,roomNumber\\nstudent.x@college.edu,Aditi,Sharma,9876543210,MH1-A,A-101\\nstudent.y@college.edu,Deepak,Kumar,9876543211,MH1-A,A-102\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/allocations/bulk-import", "host": ["{{baseUrl}}"], "path": ["allocations", "bulk-import"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "User Profile (Own Data Only)",
+      "item": [
+        {
+          "name": "Get My Profile & Room Allocation",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/users/me", "host": ["{{baseUrl}}"], "path": ["users", "me"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Update My Contact Details",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"9876500000\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/users/me", "host": ["{{baseUrl}}"], "path": ["users", "me"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Complaints (Room Issues)",
+      "item": [
+        {
+          "name": "1. Create Room Complaint (Student)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "category", "value": "PLUMBING", "type": "text" },
+                { "key": "subcategory", "value": "Tap Leakage", "type": "text" },
+                { "key": "title", "value": "Bathroom tap is leaking continuously", "type": "text" },
+                { "key": "description", "value": "Water is dripping from the bathroom sink tap since yesterday.", "type": "text" },
+                { "key": "priority", "value": "MEDIUM", "type": "text" },
+                { "key": "images", "type": "file", "src": [] }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/complaints", "host": ["{{baseUrl}}"], "path": ["complaints"] },
+            "description": "Student raises room complaint. Auto-routes to warden via room allocation. Validates magic bytes (JPEG/PNG only, max 2MB)."
+          },
+          "response": []
+        },
+        {
+          "name": "2. List Complaints (Filter, Pagination, Sort)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/complaints?page=1&limit=20&status=OPEN&type=ROOM&sortBy=createdAt&sortOrder=desc",
+              "host": ["{{baseUrl}}"],
+              "path": ["complaints"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "status", "value": "OPEN" },
+                { "key": "type", "value": "ROOM" },
+                { "key": "sortBy", "value": "createdAt" },
+                { "key": "sortOrder", "value": "desc" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Get Complaint By ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/complaints/{{complaintId}}", "host": ["{{baseUrl}}"], "path": ["complaints", "{{complaintId}}"] }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Update Complaint Status (Warden/Staff)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ASSIGNED\",\n  \"assignedTo\": \"{{staffUserId}}\",\n  \"comment\": \"Assigned to plumbing maintenance team\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/complaints/{{complaintId}}/status", "host": ["{{baseUrl}}"], "path": ["complaints", "{{complaintId}}", "status"] }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Reopen Complaint (Student within 7 days)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"The tap began leaking again today after initial repair\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/complaints/{{complaintId}}/reopen", "host": ["{{baseUrl}}"], "path": ["complaints", "{{complaintId}}", "reopen"] }
+          },
+          "response": []
+        },
+        {
+          "name": "6. Add Comment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Maintenance team will visit between 2 PM and 4 PM.\",\n  \"isInternal\": false\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/complaints/{{complaintId}}/comments", "host": ["{{baseUrl}}"], "path": ["complaints", "{{complaintId}}", "comments"] }
+          },
+          "response": []
+        },
+        {
+          "name": "7. List Comments",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/complaints/{{complaintId}}/comments", "host": ["{{baseUrl}}"], "path": ["complaints", "{{complaintId}}", "comments"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Mess & Food Module",
+      "item": [
+        {
+          "name": "1. Get Daily Menu",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/mess/menu", "host": ["{{baseUrl}}"], "path": ["mess", "menu"] },
+            "description": "Get daily mess menu. Auto-detects user's assigned block."
+          },
+          "response": []
+        },
+        {
+          "name": "2. Create Daily Menu (Mess Manager/Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"menuDate\": \"2026-11-20\",\n  \"mealType\": \"LUNCH\",\n  \"items\": [\"Jeera Rice\", \"Dal Fry\", \"Paneer Butter Masala\", \"Roti\", \"Salad\", \"Gulab Jamun\"]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/mess/menu", "host": ["{{baseUrl}}"], "path": ["mess", "menu"] }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Rate Meal (Student)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 4,\n  \"comment\": \"Paneer dish was very well prepared today!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/mess/menu/{{menuId}}/rate", "host": ["{{baseUrl}}"], "path": ["mess", "menu", "{{menuId}}", "rate"] }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Get Aggregated Meal Ratings",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/mess/menu/{{menuId}}/ratings", "host": ["{{baseUrl}}"], "path": ["mess", "menu", "{{menuId}}", "ratings"] }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Raise Food / Mess Complaint (Optional Anonymous)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"FOOD_QUALITY\",\n  \"title\": \"Dal was sour and smelled stale\",\n  \"description\": \"During today's lunch, the yellow dal served had a sour smell and caused stomach discomfort to students.\",\n  \"isAnonymous\": true,\n  \"priority\": \"HIGH\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/mess/complaints", "host": ["{{baseUrl}}"], "path": ["mess", "complaints"] },
+            "description": "Routes to Warden and Mess Manager. When isAnonymous is true, complainant identity is concealed from warden/manager but traceable by admin."
+          },
+          "response": []
+        },
+        {
+          "name": "6. Upvote Mess Complaint",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/mess/complaints/{{complaintId}}/upvote", "host": ["{{baseUrl}}"], "path": ["mess", "complaints", "{{complaintId}}", "upvote"] }
+          },
+          "response": []
+        },
+        {
+          "name": "7. Remove Upvote",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/mess/complaints/{{complaintId}}/upvote", "host": ["{{baseUrl}}"], "path": ["mess", "complaints", "{{complaintId}}", "upvote"] }
+          },
+          "response": []
+        },
+        {
+          "name": "8. Trigger SLA Auto-Escalation Check (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/mess/escalate-overdue", "host": ["{{baseUrl}}"], "path": ["mess", "escalate-overdue"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "1. List Notifications",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/notifications?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["notifications"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Get Unread Count",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/notifications/unread-count", "host": ["{{baseUrl}}"], "path": ["notifications", "unread-count"] }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Mark Notification Read",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "url": { "raw": "{{baseUrl}}/notifications/{{notificationId}}/read", "host": ["{{baseUrl}}"], "path": ["notifications", "{{notificationId}}", "read"] }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Mark All Read",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "url": { "raw": "{{baseUrl}}/notifications/read-all", "host": ["{{baseUrl}}"], "path": ["notifications", "read-all"] }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Register FCM Device Token",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fcmToken\": \"fcm-device-registration-token-sample-value-12345678\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/notifications/fcm-token", "host": ["{{baseUrl}}"], "path": ["notifications", "fcm-token"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Uploads & Attachments",
+      "item": [
+        {
+          "name": "1. Add Attachments to Complaint",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "attachments", "type": "file", "src": "" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/complaints/{{complaintId}}/attachments", "host": ["{{baseUrl}}"], "path": ["complaints", "{{complaintId}}", "attachments"] }
+          },
+          "response": []
+        },
+        {
+          "name": "2. List Complaint Attachments with Signed URLs",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/complaints/{{complaintId}}/attachments", "host": ["{{baseUrl}}"], "path": ["complaints", "{{complaintId}}", "attachments"] }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Stream File via Signed URL",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/uploads/file?key={{storageKey}}&expires={{expires}}&signature={{signature}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["uploads", "file"],
+              "query": [
+                { "key": "key", "value": "{{storageKey}}" },
+                { "key": "expires", "value": "{{expires}}" },
+                { "key": "signature", "value": "{{signature}}" }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin & Escalations",
+      "item": [
+        {
+          "name": "1. Trigger SLA Escalation Evaluation",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/admin/escalations/trigger", "host": ["{{baseUrl}}"], "path": ["admin", "escalations", "trigger"] }
+          },
+          "response": []
+        },
+        {
+          "name": "2. List Escalated Complaints",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/admin/escalations", "host": ["{{baseUrl}}"], "path": ["admin", "escalations"] }
+          },
+          "response": []
+        },
+        {
+          "name": "3. Reveal Anonymous Complainant Identity",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/admin/complaints/{{complaintId}}/reveal-identity", "host": ["{{baseUrl}}"], "path": ["admin", "complaints", "{{complaintId}}", "reveal-identity"] }
+          },
+          "response": []
+        },
+        {
+          "name": "4. List Audit Logs",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/admin/audit-logs?page=1&limit=20", "host": ["{{baseUrl}}"], "path": ["admin", "audit-logs"] }
+          },
+          "response": []
+        },
+        {
+          "name": "5. List Users",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/admin/users?page=1&limit=20", "host": ["{{baseUrl}}"], "path": ["admin", "users"] }
+          },
+          "response": []
+        },
+        {
+          "name": "6. Toggle User Active Status",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/admin/users/{{userId}}/status", "host": ["{{baseUrl}}"], "path": ["admin", "users", "{{userId}}", "status"] }
+          },
+          "response": []
+        },
+        {
+          "name": "7. Analytics Overview",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/admin/analytics/overview", "host": ["{{baseUrl}}"], "path": ["admin", "analytics", "overview"] }
+          },
+          "response": []
+        }
+      ]
+    }
+      ]
+    }
+  ]
+}

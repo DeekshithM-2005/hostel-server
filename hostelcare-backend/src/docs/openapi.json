@@ -1,0 +1,353 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HostelCare REST API",
+    "version": "1.0.0",
+    "description": "Enterprise-grade College Hostel Complaint & Mess Management System. Built with Node.js, Express, PostgreSQL, Prisma, Redis, and JWT.",
+    "contact": {
+      "name": "HostelCare Engineering Team",
+      "email": "support@hostelcare.internal"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "API v1 Endpoint"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Enter short-lived access JWT token (15-min expiry)"
+      }
+    },
+    "schemas": {
+      "StandardResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean" },
+          "message": { "type": "string" },
+          "data": { "type": "object" }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": false },
+          "message": { "type": "string" },
+          "code": { "type": "string" },
+          "errors": { "type": "object" }
+        }
+      },
+      "RegisterInput": {
+        "type": "object",
+        "required": ["email", "password", "firstName", "lastName"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "example": "student1@college.edu" },
+          "password": { "type": "string", "format": "password", "minLength": 8, "example": "Secur3P@ssw0rd!" },
+          "firstName": { "type": "string", "example": "Alice" },
+          "lastName": { "type": "string", "example": "Smith" },
+          "phone": { "type": "string", "example": "+919876543210" }
+        }
+      },
+      "VerifyOtpInput": {
+        "type": "object",
+        "required": ["email", "otp", "purpose"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "otp": { "type": "string", "minLength": 6, "maxLength": 6, "example": "123456" },
+          "purpose": { "type": "string", "enum": ["REGISTRATION", "PASSWORD_RESET", "EMAIL_VERIFY"] }
+        }
+      },
+      "LoginInput": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string" }
+        }
+      },
+      "CreateRoomComplaintInput": {
+        "type": "object",
+        "required": ["category", "title", "description"],
+        "properties": {
+          "category": { "type": "string", "enum": ["PLUMBING", "ELECTRICAL", "WIFI", "CLEANING", "FURNITURE"] },
+          "subcategory": { "type": "string" },
+          "title": { "type": "string", "maxLength": 200 },
+          "description": { "type": "string", "maxLength": 2000 },
+          "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"], "default": "MEDIUM" }
+        }
+      },
+      "CreateMessComplaintInput": {
+        "type": "object",
+        "required": ["category", "title", "description"],
+        "properties": {
+          "category": { "type": "string", "enum": ["FOOD_QUALITY", "HYGIENE", "QUANTITY", "LATE_SERVICE"] },
+          "subcategory": { "type": "string" },
+          "title": { "type": "string", "maxLength": 200 },
+          "description": { "type": "string", "maxLength": 2000 },
+          "isAnonymous": { "type": "boolean", "default": false },
+          "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"], "default": "MEDIUM" },
+          "blockId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "RateMealInput": {
+        "type": "object",
+        "required": ["rating"],
+        "properties": {
+          "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "comment": { "type": "string", "maxLength": 500 }
+        }
+      },
+      "UpdateStatusInput": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": { "type": "string", "enum": ["OPEN", "ASSIGNED", "IN_PROGRESS", "RESOLVED", "CLOSED", "ESCALATED"] },
+          "assignedTo": { "type": "string", "format": "uuid" },
+          "comment": { "type": "string", "maxLength": 500 }
+        }
+      },
+      "AddCommentInput": {
+        "type": "object",
+        "required": ["content"],
+        "properties": {
+          "content": { "type": "string", "maxLength": 1000 },
+          "isInternal": { "type": "boolean", "default": false }
+        }
+      },
+      "UpdateFcmTokenInput": {
+        "type": "object",
+        "required": ["fcmToken"],
+        "properties": {
+          "fcmToken": { "type": "string", "minLength": 10, "maxLength": 500 }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Liveness Probe",
+        "responses": { "200": { "description": "Server is alive" } }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "summary": "Readiness Probe",
+        "description": "Verifies active connections to PostgreSQL and Redis",
+        "responses": {
+          "200": { "description": "Dependencies healthy" },
+          "503": { "description": "Service unavailable" }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "summary": "Register a new student with authorized college email",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RegisterInput" } } }
+        },
+        "responses": { "201": { "description": "Student registered, OTP dispatched" } }
+      }
+    },
+    "/auth/verify-otp": {
+      "post": {
+        "summary": "Verify 6-digit OTP and activate account",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VerifyOtpInput" } } }
+        },
+        "responses": { "200": { "description": "OTP verified, returns tokens" } }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Authenticate user (rate-limited, 5-attempt lockout)",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginInput" } } }
+        },
+        "responses": { "200": { "description": "Login successful, returns access & refresh tokens" } }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "Logout user and blacklist access token in Redis",
+        "responses": { "200": { "description": "Logged out successfully" } }
+      }
+    },
+    "/complaints": {
+      "post": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "Create a room maintenance complaint (auto-routes to block warden)",
+        "responses": { "201": { "description": "Complaint registered" } }
+      },
+      "get": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "List complaints with pagination and strict role-scoping",
+        "responses": { "200": { "description": "Complaints list" } }
+      }
+    },
+    "/complaints/{id}": {
+      "get": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "Get complaint detail (ownership & anti-IDOR verified)",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Complaint detail with signed attachment URLs" } }
+      }
+    },
+    "/complaints/{id}/status": {
+      "patch": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "Update complaint status with state machine validation",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateStatusInput" } } }
+        },
+        "responses": { "200": { "description": "Status updated and history recorded" } }
+      }
+    },
+    "/complaints/{id}/attachments": {
+      "post": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "Upload attachments to complaint (max 3, magic-byte validated, 5/hour rate limit)",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "201": { "description": "Attachments added with signed download URLs" } }
+      },
+      "get": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "List complaint attachments with active signed download URLs",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Attachments with signed URLs" } }
+      }
+    },
+    "/uploads/file": {
+      "get": {
+        "summary": "Stream uploaded image securely via cryptographic HMAC-signed URL",
+        "parameters": [
+          { "name": "key", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "expires", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "signature", "in": "query", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Binary image stream with security headers" },
+          "403": { "description": "Expired or tampered signed URL" }
+        }
+      }
+    },
+    "/mess/menu": {
+      "get": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "Get daily mess menu for hostel block",
+        "responses": { "200": { "description": "Daily menu" } }
+      },
+      "post": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "Create daily menu (MESS_MANAGER or ADMIN)",
+        "responses": { "201": { "description": "Menu created" } }
+      }
+    },
+    "/mess/menu/{id}/rate": {
+      "post": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "Rate a meal (1 to 5 stars + optional comment)",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RateMealInput" } } }
+        },
+        "responses": { "200": { "description": "Rating saved" } }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "List notifications for authenticated user",
+        "responses": { "200": { "description": "Paginated notifications" } }
+      }
+    },
+    "/notifications/unread-count": {
+      "get": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "Get total count of unread notifications",
+        "responses": { "200": { "description": "Unread count" } }
+      }
+    },
+    "/notifications/{id}/read": {
+      "patch": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "Mark single notification as read",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Notification marked as read" } }
+      }
+    },
+    "/notifications/read-all": {
+      "patch": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "Mark all unread notifications as read",
+        "responses": { "200": { "description": "All marked as read" } }
+      }
+    },
+    "/notifications/fcm-token": {
+      "post": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "Register/update device FCM token for push notifications",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateFcmTokenInput" } } }
+        },
+        "responses": { "200": { "description": "Token registered" } }
+      }
+    },
+    "/admin/analytics/overview": {
+      "get": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "High-level analytics overview (total, open, resolved, avg hours)",
+        "responses": { "200": { "description": "Overview metrics" } }
+      }
+    },
+    "/admin/analytics/categories": {
+      "get": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "Complaints breakdown and avg turnaround by category",
+        "responses": { "200": { "description": "Category metrics" } }
+      }
+    },
+    "/admin/analytics/sla-breaches": {
+      "get": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "SLA breaches breakdown and statistics by priority",
+        "responses": { "200": { "description": "SLA breach statistics" } }
+      }
+    },
+    "/admin/analytics/mess-trends": {
+      "get": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "Mess rating trends per hostel and meal type",
+        "responses": { "200": { "description": "Mess trends" } }
+      }
+    },
+    "/admin/escalations/trigger": {
+      "post": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "Manually trigger SLA multi-tier escalation evaluation",
+        "responses": { "200": { "description": "Escalation evaluation executed" } }
+      }
+    },
+    "/admin/complaints/{id}/reveal-identity": {
+      "get": {
+        "security": [{ "BearerAuth": [] }],
+        "summary": "Reveal anonymous complainant identity with mandatory audit logging",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Complainant identity revealed" } }
+      }
+    }
+  }
+}
