@@ -1,0 +1,60 @@
+name: Android CI & Debug APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'hostelcare-android/**'
+      - '.github/workflows/android-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'hostelcare-android/**'
+  workflow_dispatch:
+
+jobs:
+  build-and-test-android:
+    name: Unit Tests, Lint & Build APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hostelcare-android
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle caching
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-root-dir: hostelcare-android
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Run unit tests & Android Lint
+        run: ./gradlew testDebugUnitTest lintDebug --no-daemon
+
+      - name: Build Debug APK
+        env:
+          CLOUD_API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          if [ -n "$CLOUD_API_BASE_URL" ]; then
+            ./gradlew assembleDebug -PDEBUG_BASE_URL="$CLOUD_API_BASE_URL" --no-daemon
+          else
+            ./gradlew assembleDebug --no-daemon
+          fi
+
+      - name: Upload Debug APK Artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostelcare-debug-apk
+          path: hostelcare-android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14

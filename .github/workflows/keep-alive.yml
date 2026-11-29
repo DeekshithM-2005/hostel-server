@@ -1,0 +1,26 @@
+name: Keep Cloud Backend Warm (10m)
+
+on:
+  schedule:
+    # Pings the deployed API health endpoint every 10 minutes to prevent free-tier cold sleep
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-backend:
+    name: Health Check & Keep-Alive
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ping deployed HostelCare API
+        env:
+          BACKEND_HEALTH_URL: ${{ vars.BACKEND_HEALTH_URL }}
+        run: |
+          if [ -z "$BACKEND_HEALTH_URL" ]; then
+            echo "Set repository variable BACKEND_HEALTH_URL (e.g. https://hostelcare-api.onrender.com/api/v1/health/ready) in GitHub -> Settings -> Secrets and variables -> Actions -> Variables."
+            exit 0
+          fi
+          echo "Pinging $BACKEND_HEALTH_URL ..."
+          curl -fsS --retry 3 --retry-delay 5 --max-time 60 "$BACKEND_HEALTH_URL"
+          echo ""
+          echo "Cloud backend is alive and healthy."

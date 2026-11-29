@@ -1,0 +1,25 @@
+# Environment secrets & credentials (never commit)
+.env
+.env.*
+!.env.example
+keystore.properties
+*.jks
+*.keystore
+firebase-sa.json
+**/keys/
+
+# Dependencies, build outputs & logs
+**/node_modules/
+**/dist/
+**/build/
+**/logs/
+**/*.log
+**/storage/uploads/*
+!**/storage/uploads/.gitkeep
+
+# IDE caches & local config
+.idea/caches/
+*.iml
+**/local.properties
+.DS_Store
+Thumbs.db

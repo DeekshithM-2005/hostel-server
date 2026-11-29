@@ -1,6 +1,9 @@
 # ============================================================
 # Render Blueprint — 24/7 Cloud Hosting for HostelCare API
-# Connect this repo on https://dashboard.render.com -> Blueprints
+# 1-Click Deploy:
+#   https://render.com/deploy?repo=https://github.com/DeekshithM-2005/hostel-server
+# IMPORTANT: On Render (IPv4 outbound network), use Supabase's
+# Pooler URIs (*.pooler.supabase.com), NOT db.<ref>.supabase.co.
 # ============================================================
 services:
   - type: web
@@ -8,6 +11,7 @@ services:
     runtime: docker
     rootDir: hostelcare-backend
     dockerfilePath: ./Dockerfile
+    dockerContext: .
     plan: free
     autoDeploy: true
     healthCheckPath: /api/v1/health/ready
@@ -34,8 +38,10 @@ services:
         generateValue: true
       - key: JWT_REFRESH_SECRET
         generateValue: true
+      # Use Supabase Transaction Pooler (port 6543, ?pgbouncer=true&sslmode=require):
       - key: DATABASE_URL
         sync: false
+      # Use Supabase Session Pooler (port 5432, ?sslmode=require):
       - key: DIRECT_URL
         sync: false
       - key: SUPABASE_URL
