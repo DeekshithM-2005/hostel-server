@@ -34,5 +34,21 @@ Register-ScheduledTask `
 
 Write-Output "Registered Windows Scheduled Task '$TaskName' (AtLogOn for $env:USERNAME)."
 
-# Ensure the backend is running immediately
-& $StartScript
+# Launch via Task Scheduler so node.exe runs in an independent OS process tree (won't die when terminals/Gradle exit)
+try {
+    Start-ScheduledTask -TaskName $TaskName
+    $deadline = (Get-Date).AddSeconds(15)
+    while ((Get-Date) -lt $deadline) {
+        try {
+            $resp = Invoke-WebRequest -Uri 'http://127.0.0.1:3000/api/v1/health' -TimeoutSec 2 -UseBasicParsing -ErrorAction Stop
+            if ($resp.StatusCode -eq 200) {
+                Write-Output "HostelCare backend is running via '$TaskName' on port 3000."
+                exit 0
+            }
+        } catch {
+            Start-Sleep -Milliseconds 500
+        }
+    }
+} catch {
+    & $StartScript
+}

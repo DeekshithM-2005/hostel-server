@@ -34,4 +34,6 @@ coverage/
 **/firebase-sa.json
 
 # Uploads (local dev)
-uploads/
+/uploads/
+/storage/uploads/*
+!/storage/uploads/.gitkeep

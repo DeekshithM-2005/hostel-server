@@ -222,20 +222,50 @@ abstract class EnsureLocalBackendTask : DefaultTask() {
         }
         if (!isPortListening) {
             logger.lifecycle("HostelCare local backend not detected on port 3000 — starting automatically...")
-            val process = ProcessBuilder(
-                "powershell.exe",
-                "-NoProfile",
-                "-NonInteractive",
-                "-WindowStyle",
-                "Hidden",
-                "-ExecutionPolicy",
-                "Bypass",
-                "-File",
-                scriptPath.get()
-            ).redirectErrorStream(true).start()
-            val exitCode = process.waitFor()
-            if (exitCode != 0) {
-                logger.warn("Auto-starting local backend exited with code $exitCode; continuing build.")
+            val startedViaTask = try {
+                val taskQuery = ProcessBuilder("schtasks.exe", "/Query", "/TN", "HostelCareBackend")
+                    .redirectErrorStream(true).start()
+                if (taskQuery.waitFor() == 0) {
+                    val taskRun = ProcessBuilder("schtasks.exe", "/Run", "/TN", "HostelCareBackend")
+                        .redirectErrorStream(true).start()
+                    taskRun.waitFor() == 0
+                } else {
+                    false
+                }
+            } catch (_: Exception) {
+                false
+            }
+
+            if (startedViaTask) {
+                val deadline = System.currentTimeMillis() + 15_000L
+                while (System.currentTimeMillis() < deadline) {
+                    val ready = try {
+                        Socket().use { s ->
+                            s.connect(InetSocketAddress("127.0.0.1", 3000), 250)
+                            true
+                        }
+                    } catch (_: Exception) {
+                        false
+                    }
+                    if (ready) break
+                    Thread.sleep(400)
+                }
+            } else {
+                val process = ProcessBuilder(
+                    "powershell.exe",
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-WindowStyle",
+                    "Hidden",
+                    "-ExecutionPolicy",
+                    "Bypass",
+                    "-File",
+                    scriptPath.get()
+                ).redirectErrorStream(true).start()
+                val exitCode = process.waitFor()
+                if (exitCode != 0) {
+                    logger.warn("Auto-starting local backend exited with code $exitCode; continuing build.")
+                }
             }
         }
     }
